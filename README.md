@@ -23,14 +23,16 @@ see [The toolchain](#the-toolchain).
 
 | | |
 | --- | --- |
-| Phase | Closed beta |
-| Trains working | 3 |
-| Script mods working | 2 |
+| Phase | Open beta — available to everyone |
+| Train mods | working |
+| Script mods | partially working — one tested script crashes |
 | Custom maps | not started |
 | Platform | Windows |
 | Engine | UE 5.7.4 (game reports 0.9.5c EA) |
 | Requires | [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) (the installer fetches it) |
 | Licence | [source available, not open source](#licence) |
+
+The Open Beta is open to everyone: download the loader and create mods for it.
 
 **On permission.** The developer of the game was written to on **18 October
 2026 at 05:12 CEST**, about this loader and about releasing it publicly.
@@ -144,7 +146,7 @@ machine. The automated test suites belong to those tools and go with them.
 
 ## Known problems
 
-Current in November 2026. This list is the honest version of what you get.
+Current in December 2026. This list is the honest version of what you get.
 
 - Custom engine loops go quiet for a moment during some camera transitions:
   the game destroys the audio components and the loader has to put them back.
