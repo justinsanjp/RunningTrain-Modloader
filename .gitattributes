@@ -1,0 +1,15 @@
+# Normalise line endings in the repository, whatever the contributor's
+# machine does locally. Without this, a Windows checkout commits CRLF and
+# every diff from a Linux contributor touches every line of the file.
+* text=auto eol=lf
+
+# PowerShell is happier with CRLF on disk, and install.ps1 is run by
+# double-click as often as from a shell.
+*.ps1 text eol=crlf
+
+# Lua goes to the game as-is: LF everywhere, no exceptions.
+*.lua text eol=lf
+
+# Keep documentation out of the language statistics, so the repository reads
+# as what it is rather than as a pile of prose.
+docs/** linguist-documentation

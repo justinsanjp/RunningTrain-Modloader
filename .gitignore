@@ -1,0 +1,75 @@
+# Game content must never enter this repository.
+#
+# This block is the important one. Everything here is either the game's own
+# property or derived from it, and none of it is ours to publish. The first
+# section of NOTICE.md is the promise; this is what keeps it.
+*.pak
+*.ucas
+*.utoc
+*.uasset
+*.umap
+*.usmap
+*.ubulk
+*.uexp
+recon/
+Manifest_UFSFiles_*.txt
+
+# Mod art. Manifests and role files are documentation and are committed;
+# meshes, textures and audio are not — they are large, they are binary, and
+# during the closed beta they are not meant to be public.
+*.rtmesh
+*.obj
+*.mtl
+*.fbx
+*.gltf
+*.glb
+*.wav
+*.ogg
+*.mp3
+*.png
+*.jpg
+*.jpeg
+*.tga
+*.dds
+# Build output and third-party binaries
+dist/
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+*.lib
+*.so
+*.zip
+*.7z
+*.rar
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Logs and local state
+*.log
+RTModLoader.log
+
+# Secrets, in case anything here ever grows a configuration file
+.env
+.env.*
+!.env.example
+secrets.php
+secrets.json
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini

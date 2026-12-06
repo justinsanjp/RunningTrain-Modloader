@@ -1,0 +1,161 @@
+RTModKit License
+Version 1.0 — 30 November 2026
+
+Copyright (c) 2026 justinsanjp. All rights reserved.
+
+
+WHY THIS IS NOT AN OPEN-SOURCE LICENCE
+
+Two reasons, and both are deliberate.
+
+The project is not finished. Published early so that people can try it and
+report what breaks, it is not in a state where copies should start living
+their own lives under other names.
+
+And it extends somebody else's game, which deserves some care. The
+developer of RUNNING TRAIN was asked about this project and has not replied
+so far, as is their right (see NOTICE.md). Either way, a licence letting
+anyone do anything they liked with this code would be handing out freedoms
+over their game that are not mine to give.
+
+So: read it, use it, take it apart on your own machine. Everything beyond
+that needs asking first.
+
+
+1. DEFINITIONS
+
+"the Software" means the contents of this repository -- the RTModLoader
+loader and its documentation -- together with any other part of RTModKit
+published under this licence, such as the tools when they are released.
+
+"the Game" means RUNNING TRAIN, which is not part of the Software and
+belongs to its own developer and publisher.
+
+"mod content" means a mod made with or for the Software, including trains,
+script mods and anything derived from them.
+
+"the Licensor" means justinsanjp, the copyright holder.
+
+"commercial use" means any use that produces revenue or other payment,
+directly or indirectly. This includes, and is not limited to: selling,
+renting or licensing for a fee; charging for access, downloads, early
+access or priority; advertising or sponsorship tied to the Software or to
+mod content; bundling with anything paid; and monetising the personal or
+usage data of users in any way, including collecting, selling, sharing or
+brokering it.
+
+
+2. WHAT YOU MAY DO
+
+2.1  Use the Software privately, with your own legitimately owned copy of
+     the Game.
+
+2.2  Read, study and modify the Software privately, for yourself.
+
+2.3  Share unmodified copies, free of charge, provided this licence file
+     and the copyright notice travel with them unchanged, and provided you
+     do not present the Software as your own work. Linking to the official
+     repository is preferred to making a copy.
+
+
+3. WHAT YOU MAY NOT DO
+
+3.1  You may not publish, distribute, upload, mirror, share or otherwise
+     make available a modified version of the Software. Changing it for
+     yourself is fine; handing the changed version to anybody else is not.
+
+     One exception: you may publish a modified copy for the sole purpose of
+     offering those changes back to the official repository, for as long as
+     that is what it is for.
+
+3.2  You may not present the Software, or any part of it, as your own work.
+     That covers republishing it under another name, removing or replacing
+     the attribution, and describing a copy as your own loader.
+
+3.3  You may not make commercial use of the Software, as defined in
+     section 1. This applies whether the money comes from the Software, from
+     mod content, or from the data of the people using either.
+
+3.4  You may not use the Software to circumvent, crack or defeat any
+     protection of the Game, nor to distribute the Game or any part of its
+     content.
+
+3.5  You may not remove or alter this licence.
+
+
+4. MOD CONTENT, AND MAKING MONEY FROM IT
+
+Mod content made with the Software may not be used commercially either.
+
+If you intend to earn money from mod content, two permissions are needed,
+in this order:
+
+  4.1  first, the permission of the developer of the Game, because the mod
+       content exists inside their work; and
+
+  4.2  then, the written permission of the Licensor.
+
+Neither one alone is enough, and the order matters: do not ask the Licensor
+before the Game's developer has agreed.
+
+
+5. CONTRIBUTIONS
+
+By submitting a contribution to the official repository, you confirm that it
+is your own work and you grant the Licensor a perpetual, worldwide,
+royalty-free right to use, modify and distribute it as part of the Software
+under this licence or any later version of it.
+
+You keep the copyright in what you wrote.
+
+
+6. THIRD-PARTY COMPONENTS
+
+The Software bundles no third-party code. Components it merely refers to or
+downloads at install time — UE4SS, and anything fetched by a package manager
+— remain under their own licences, which apply to them instead of this one.
+
+
+7. ALL OTHER RIGHTS RESERVED
+
+Any use not expressly permitted above requires the prior written permission
+of the Licensor. Nothing here is granted by implication.
+
+Permission can be asked for. The contact route is in section 10, and a
+reasonable request is likely to get a yes.
+
+
+8. NO WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+
+The Software attaches components to a running commercial game. It can crash
+that game. IN NO EVENT SHALL THE LICENSOR BE LIABLE FOR ANY CLAIM, DAMAGES
+OR OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE, INSOFAR AS
+LIABILITY CAN BE EXCLUDED UNDER APPLICABLE LAW. Liability for intent and
+gross negligence, and for injury to life, body or health, remains
+unaffected.
+
+
+9. TERMINATION
+
+The permissions in section 2 end automatically if you breach this licence.
+They return if the breach is corrected and the Licensor has not said
+otherwise in writing.
+
+
+10. LAW, AND GETTING IN TOUCH
+
+This licence is governed by the law of the Federal Republic of Germany. If
+any clause is found unenforceable, the rest stays in force.
+
+For permission requests, licensing questions, or to object to this project
+entirely:
+
+  Discord:  justinsan
+  or the issue tracker of the official repository.
+
+If you are the developer or publisher of RUNNING TRAIN, write at any time
+and whatever you ask for will be done.
