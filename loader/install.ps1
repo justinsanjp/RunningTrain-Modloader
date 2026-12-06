@@ -5,8 +5,9 @@
 .DESCRIPTION
   Everything this writes is additive. No file shipped with the game is
   replaced or edited: UE4SS and the loader go into new folders, and mods live
-  in a new Mods directory. Uninstalling means deleting what this added
-  (-Uninstall does it).
+  in a new Mods directory. Uninstalling removes what this installer added.
+  To remove RTModLoader while keeping UE4SS and its other mods/settings, run
+  with -Uninstall -KeepUE4SS.
 
   UE 5.7 support is only in UE4SS's *experimental* build, not the stable
   release, so that is what -InstallUE4SS fetches.
@@ -20,11 +21,18 @@
   already there.
 
 .PARAMETER Uninstall
-  Remove the loader (and UE4SS if this script installed it), leaving mods and
-  the game untouched.
+  Remove RTModLoader. UE4SS is also removed if this script installed it, unless
+  -KeepUE4SS is specified.
+
+.PARAMETER KeepUE4SS
+  Use with -Uninstall to remove RTModLoader while keeping UE4SS, its other mods,
+  and its settings.
 
 .EXAMPLE
   .\install.ps1 -InstallUE4SS
+
+.EXAMPLE
+  .\install.ps1 -Uninstall -KeepUE4SS
 
 .EXAMPLE
   .\install.ps1 -GamePath "C:\Steam\steamapps\common\RUNNING TRAIN"
@@ -33,7 +41,8 @@
 param(
   [string]$GamePath,
   [switch]$InstallUE4SS,
-  [switch]$Uninstall
+  [switch]$Uninstall,
+  [switch]$KeepUE4SS
 )
 
 $ErrorActionPreference = 'Stop'
@@ -269,32 +278,77 @@ function Install-Loader($Win64Dir, $ProjectDir) {
   New-Item -ItemType Directory -Path (Join-Path $ProjectDir 'Content\Paks\LogicMods') -Force | Out-Null
 }
 
-function Uninstall-All($Win64Dir) {
+function Uninstall-All($Win64Dir, [switch]$KeepUE4SS) {
   Write-Step 'Removing RTModLoader'
   $target = Join-Path $Win64Dir 'ue4ss\Mods\RTModLoader'
   if (Test-Path $target) { Remove-Item $target -Recurse -Force; Write-Ok 'loader removed' }
   else { Write-Warn2 'loader was not installed' }
 
-  $list = Join-Path $Win64Dir 'ue4ss\Mods\mods.txt'
+  $modsDir = Join-Path $Win64Dir 'ue4ss\Mods'
+  $list = Join-Path $modsDir 'mods.txt'
   if (Test-Path $list) {
     $kept = Get-Content $list | Where-Object { $_ -notmatch '^\s*RTModLoader\s*:' }
     Set-Content -Path $list -Value $kept -Encoding utf8
     Write-Ok 'de-registered from mods.txt'
   }
 
+  # If UE4SS is being kept, remove the loader from its JSON mod list too.
+  $jsonList = Join-Path $modsDir 'mods.json'
+  if ($KeepUE4SS -and (Test-Path $jsonList)) {
+    try {
+      $entries = Get-Content $jsonList -Raw | ConvertFrom-Json
+      $remaining = New-Object System.Collections.Generic.List[object]
+      $removedLoader = $false
+      foreach ($entry in $entries) {
+        if ($entry.mod_name -eq 'RTModLoader') {
+          $removedLoader = $true
+        } else {
+          $remaining.Add([pscustomobject]@{ mod_name = $entry.mod_name
+                                             mod_enabled = $entry.mod_enabled })
+        }
+      }
+      if ($removedLoader) {
+        $sb = New-Object System.Text.StringBuilder
+        [void]$sb.AppendLine('[')
+        for ($i = 0; $i -lt $remaining.Count; $i++) {
+          $item = $remaining[$i]
+          $name = ($item.mod_name -replace '\\', '\\\\') -replace '"', '\\"'
+          $flag = if ($item.mod_enabled) { 'true' } else { 'false' }
+          $comma = if ($i -lt $remaining.Count - 1) { ',' } else { '' }
+          [void]$sb.AppendLine('    {')
+          [void]$sb.AppendLine("        `"mod_name`": `"$name`",")
+          [void]$sb.AppendLine("        `"mod_enabled`": $flag")
+          [void]$sb.AppendLine("    }$comma")
+        }
+        [void]$sb.AppendLine(']')
+        $json = $sb.ToString()
+        $check = $json | ConvertFrom-Json
+        if ($check.Count -ne $remaining.Count) { throw 'JSON validation failed after removing RTModLoader.' }
+        Set-Content -Path $jsonList -Value $json -Encoding utf8 -NoNewline
+        Write-Ok 'de-registered from mods.json'
+      }
+    } catch {
+      Write-Warn2 "could not update mods.json; it was left unchanged ($($_.Exception.Message))"
+    }
+  }
+
   $marker = Join-Path $Win64Dir 'ue4ss\RTModKit-installed-ue4ss.txt'
   if (Test-Path $marker) {
-    Remove-Item (Join-Path $Win64Dir 'ue4ss') -Recurse -Force
-    foreach ($dll in @('dwmapi.dll', 'xinput1_3.dll')) {
-      $p = Join-Path $Win64Dir $dll
-      if (Test-Path $p) { Remove-Item $p -Force }
+    if ($KeepUE4SS) {
+      Write-Ok 'UE4SS, its other mods, and settings left in place as requested'
+    } else {
+      Remove-Item (Join-Path $Win64Dir 'ue4ss') -Recurse -Force
+      foreach ($dll in @('dwmapi.dll', 'xinput1_3.dll')) {
+        $p = Join-Path $Win64Dir $dll
+        if (Test-Path $p) { Remove-Item $p -Force }
+      }
+      Write-Ok 'UE4SS removed (it was installed by this script)'
     }
-    Write-Ok 'UE4SS removed (it was installed by this script)'
   } else {
     Write-Warn2 'UE4SS left in place - this script did not install it'
   }
   Write-Host ''
-  Write-Host 'Your Mods folder was left alone.' -ForegroundColor Green
+  Write-Host 'Your game Mods folder was left alone.' -ForegroundColor Green
 }
 
 # --- main ------------------------------------------------------------------
@@ -309,8 +363,12 @@ if (-not (Test-Path (Join-Path $win64 'RunningTrain-Win64-Shipping.exe'))) {
   throw "Unexpected layout: no shipping exe in $win64"
 }
 
+if ($KeepUE4SS -and -not $Uninstall) {
+  throw '-KeepUE4SS requires -Uninstall.'
+}
+
 if ($Uninstall) {
-  Uninstall-All $win64
+  Uninstall-All -Win64Dir $win64 -KeepUE4SS:$KeepUE4SS
   exit 0
 }
 
