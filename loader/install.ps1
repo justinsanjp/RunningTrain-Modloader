@@ -79,36 +79,14 @@ function Find-GamePath {
 }
 
 function Get-UE4SSExperimentalUrl {
-  Write-Step 'Looking up the UE4SS experimental build (UE 5.7 support)'
-  $headers = @{ 'User-Agent' = 'RTModKit-installer'; 'Accept' = 'application/vnd.github+json' }
-  $releases = Invoke-RestMethod -Uri 'https://api.github.com/repos/UE4SS-RE/RE-UE4SS/releases' `
-                                -Headers $headers -TimeoutSec 60
-
-  # The experimental pre-release is the one that lists UE 5.7; stable v3.0.1
-  # does not support it.
-  $release = $releases | Where-Object { $_.tag_name -like '*experimental*' } | Select-Object -First 1
-  if (-not $release) {
-    $release = $releases | Where-Object { $_.prerelease } | Select-Object -First 1
-  }
-  if (-not $release) { throw 'No experimental UE4SS release found on GitHub.' }
-
-  # The release also carries side packages (zCustomGameConfigs, zMapGenBP) and a
-  # debug build (zDEV-...). Only the asset actually named UE4SS_<version>.zip is
-  # the loader itself, so match that shape rather than guessing by name length.
-  $asset = $release.assets |
-    Where-Object { $_.name -match '^UE4SS_v?[\d].*\.zip$' } |
-    Sort-Object size -Descending | Select-Object -First 1
-  if (-not $asset) {
-    $names = ($release.assets | ForEach-Object { $_.name }) -join ', '
-    throw "No UE4SS binary zip in release $($release.tag_name). Assets were: $names"
-  }
-  # A real UE4SS build is megabytes; anything tiny means the wrong asset.
-  if ($asset.size -lt 1MB) {
-    throw "$($asset.name) is only $([int]($asset.size/1KB)) KB - that is not the UE4SS build."
-  }
-
-  Write-Ok "$($release.tag_name) -> $($asset.name)"
-  return @{ Url = $asset.browser_download_url; Name = $asset.name; Tag = $release.tag_name }
+  # Pin the build verified in the maintainer's RUNNING TRAIN installation.
+  # The upstream tag is mutable, so the exact published SHA-256 is checked below.
+  $tag = 'experimental'
+  $name = 'UE4SS_v3.0.1-1164-g5e627997.zip'
+  $sha256 = '3c72142a383e25e9f9553ac9e4d5677aa572e98cb369cac57200efb2e381e603'
+  $url = "https://github.com/UE4SS-RE/RE-UE4SS/releases/download/$tag/$name"
+  Write-Ok "$tag -> $name"
+  return @{ Url = $url; Name = $name; Tag = $tag; Sha256 = $sha256 }
 }
 
 function Install-UE4SS($Win64Dir) {
@@ -119,7 +97,11 @@ function Install-UE4SS($Win64Dir) {
 
   Write-Step "Downloading $($info.Name)"
   Invoke-WebRequest -Uri $info.Url -OutFile $zip -TimeoutSec 600 -UseBasicParsing
-  Write-Ok ("{0:N1} MiB" -f ((Get-Item $zip).Length / 1MB))
+  $actualSha256 = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+  if ($actualSha256 -ne $info.Sha256) {
+    throw "UE4SS checksum mismatch for $($info.Name). Expected $($info.Sha256), got $actualSha256."
+  }
+  Write-Ok ("{0:N1} MiB; SHA-256 verified" -f ((Get-Item $zip).Length / 1MB))
 
   Write-Step 'Extracting into the game'
   $extract = Join-Path $temp 'x'
@@ -141,7 +123,7 @@ function Install-UE4SS($Win64Dir) {
 
   Write-Ok "UE4SS $($info.Tag) installed ($($proxy.Name) + ue4ss\)"
   Set-Content -Path (Join-Path $Win64Dir 'ue4ss\RTModKit-installed-ue4ss.txt') `
-              -Value "Installed by RTModKit on $(Get-Date -Format s). Tag: $($info.Tag)" `
+              -Value "Installed by RTModKit on $(Get-Date -Format s). Build: $($info.Name); SHA-256: $($info.Sha256)" `
               -Encoding utf8
 }
 
